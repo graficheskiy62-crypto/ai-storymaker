@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Storymaker — Генератор эпических, мифических и сказочных историй</title>
+    <meta name="description" content="AI Storymaker: генератор историй по одной строке темы. Без чатов и споров. Эпический, мифический и сказочный стили.">
+    <style>
+        :root {
+            --bg-primary: #050505;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-epic: #f59e0b;
+            --accent-mythic: #8b5cf6;
+            --accent-fairy: #10b981;
+            --accent-main: #6366f1;
+            --accent-hover: #4f46e5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+        /* Header / Hero */
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: radial-gradient(circle at top, #1a1a2e 0%, var(--bg-primary) 60%);
+        }
+
+        .logo-container { margin-bottom: 30px; }
+        .logo-container img {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, #f59e0b, #8b5cf6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 30px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--accent-main);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Sections */
+        section { padding: 60px 0; }
+        h2 { font-size: 1.8rem; text-align: center; margin-bottom: 30px; color: var(--text-primary); }
+
+        /* Concept */
+        .concept-box {
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 30px;
+            border-left: 4px solid var(--accent-main);
+            margin-bottom: 40px;
+        }
+        .concept-box p { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 15px; }
+        .concept-highlight { color: var(--text-primary); font-weight: 600; }
+        .prompt-example {
+            background-color: #000;
+            color: var(--accent-fairy);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            display: inline-block;
+            margin-top: 10px;
+            border: 1px solid #333;
+        }
+
+        /* Examples */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .example-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            transition: transform 0.3s ease;
+        }
+        .example-card:hover { transform: translateY(-5px); }
+        .example-card.epic { border-top: 3px solid var(--accent-epic); }
+        .example-card.mythic { border-top: 3px solid var(--accent-mythic); }
+        .example-card.fairy { border-top: 3px solid var(--accent-fairy); }
+
+        .card-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .epic .card-tag { background-color: rgba(245, 158, 11, 0.15); color: var(--accent-epic); }
+        .mythic .card-tag { background-color: rgba(139, 92, 246, 0.15); color: var(--accent-mythic); }
+        .fairy .card-tag { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-fairy); }
+
+        .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; color: var(--text-primary); }
+        .card-text { font-size: 0.95rem; color: var(--text-secondary); font-style: italic; line-height: 1.5; }
+
+        /* Interactive FAQ */
+        .faq-container { max-width: 700px; margin: 0 auto; }
+        .faq-item {
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 1px solid #222;
+            transition: border-color 0.3s ease;
+        }
+        .faq-item.active { border-color: var(--accent-main); }
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            padding: 20px;
+            text-align: left;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        .faq-question:hover { background-color: rgba(255,255,255,0.03); }
+        .faq-icon { font-size: 1.5rem; transition: transform 0.3s ease; color: var(--accent-main); }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 20px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .faq-item.active .faq-answer { max-height: 300px; padding: 0 20px 20px 20px; }
+
+        /* Interactive Demo Section */
+        .demo-section {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 40px 30px;
+            border: 1px solid #333;
+            margin-bottom: 40px;
+        }
+        .demo-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .demo-btn {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid #444;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .demo-btn:hover:not(:disabled) {
+            border-color: var(--accent-main);
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        .demo-btn.active {
+            background-color: var(--accent-main);
+            border-color: var(--accent-main);
+            color: white;
+        }
+        .demo-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .demo-output {
+            background-color: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 24px;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+            position: relative;
+        }
+        .demo-label {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background-color: var(--bg-secondary);
+            padding: 0 10px;
+            font-size: 0.8rem;
+            color: var(--accent-main);
+            font-weight: 600;
+            border: 1px solid #333;
+            border-radius: 4px;
+        }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: var(--accent-fairy);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Pricing */
+        .pricing-box {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e1b4b 100%);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid #333;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .price-tag {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 20px 0;
+        }
+        .price-tag span { font-size: 1rem; color: var(--text-secondary); font-weight: 400; }
+        .feature-list { list-style: none; text-align: left; margin: 20px auto; max-width: 300px; }
+        .feature-list li {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+        }
+        .feature-list li::before {
+            content: "✓";
+            color: var(--accent-fairy);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid #222;
+            margin-top: 40px;
+        }
+        footer a { color: var(--accent-main); text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .logo-container img { max-height: 180px; }
+            .price-tag { font-size: 2rem; }
+            .demo-buttons { flex-direction: column; }
+            .demo-btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <img src="ai_storymaker_logo.png" alt="AI Storymaker Logo">
+            </div>
+            <h1>AI Storymaker</h1>
+            <p class="subtitle">Генератор эпических, мифических и сказочных историй по одной строке темы. Без чатов, без споров, без попыток переубедить нейросеть.</p>
+            <a href="#demo" class="cta-button">Попробовать демо-генерацию</a>
+        </div>
+    </header>
+
+    <section id="concept">
+        <div class="container">
+            <h2>Почему не чат-бот?</h2>
+            <div class="concept-box">
+                <p>Обычные нейросети заставляют вас вести с ними диалог, спорить о стиле и тратить токены на бессмысленные уточнения. <span class="concept-highlight">AI Storymaker работает иначе.</span></p>
+                <p>Вы не ведёте диалог. Вы даёте команду. Просто введите тему в формате одной строки, и генератор мгновенно выдаст готовый текст в выбранном стиле.</p>
+                <div class="prompt-example">Тема: "Сказ о хлебе" или "Великие притчи забытого храма"</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="examples">
+        <div class="container">
+            <h2>Примеры стилей</h2>
+            <div class="examples-grid">
+                <div class="example-card epic">
+                    <span class="card-tag">Эпический стиль</span>
+                    <div class="card-title">Тема: "Последний дозор на стене"</div>
+                    <p class="card-text">"Ветер выл, словно раненый зверь, облизывая каменные шрамы древней твердыни. Факел в руке стража трепетал, отбрасывая длинные тени на доспехи, помнящие вкус крови и пепел сожжённых королевств..."</p>
+                </div>
+                <div class="example-card mythic">
+                    <span class="card-tag">Мифический стиль</span>
+                    <div class="card-title">Тема: "Рождение первой реки"</div>
+                    <p class="card-text">"В те времена, когда горы ещё шептались со звёздами, великая мать-земля пролила слезу радости. Эта слеза не упала, а потекла, прорезая камень, как судьба прорезает время..."</p>
+                </div>
+                <div class="example-card fairy">
+                    <span class="card-tag">Сказочный стиль</span>
+                    <div class="card-title">Тема: "Лисёнок и потерянная луна"</div>
+                    <p class="card-text">"Жил-был лисёнок с хвостом, похожим на осенний закат. Однажды он заметил, что луна застряла в ветвях старой ивы. 'Не бойся, круглая подружка!', — сказал он..."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="demo">
+        <div class="container">
+            <h2>Попробуйте генерацию прямо сейчас</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 30px;">
+                Нажмите на одну из тем ниже, чтобы увидеть, как AI Storymaker динамически создаёт текст.
+            </p>
+            
+            <div class="demo-section">
+                <div class="demo-buttons">
+                    <button class="demo-btn" data-theme="epic1">⚔️ Эпический: Падение дракона</button>
+                    <button class="demo-btn" data-theme="mythic1">🏛️ Мифический: Притча о времени</button>
+                    <button class="demo-btn" data-theme="fairy1">🌲 Сказочный: Девочка и ветер</button>
+                    <button class="demo-btn" data-theme="epic2">⚔️ Эпический: Кузнец миров</button>
+                    <button class="demo-btn" data-theme="fairy2">🌲 Сказочный: Старый фонарь</button>
+                </div>
+                
+                <div class="demo-output">
+                    <span class="demo-label">Результат генерации</span>
+                    <span id="typewriter-text"></span><span class="cursor" id="cursor" style="display: none;"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="container">
+            <h2>Частые вопросы</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question">В чём главное отличие от обычных чат-ботов? <span class="faq-icon">+</span></button>
+                    <div class="faq-answer">С генератором не нужно спорить или пытаться его убедить. Он не задаёт лишних вопросов. Вы просто принимаете тему в формате одной строки, выбираете стиль, и система выдаёт готовый результат без диалоговой мишуры.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Есть ли API для разработчиков? <span class="faq-icon">+</span></button>
+                    <div class="faq-answer">На данный момент доступен только веб-интерфейс на этом сайте. Однако разработка API уже запланирована и начнётся, как только проект получит поддержку спонсоров.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Сколько это стоит? <span class="faq-icon">+</span></button>
+                    <div class="faq-answer">Первые 10 историй генерируются абсолютно бесплатно. Далее доступна недорогая подписка стоимостью 599 рублей в месяц для неограниченного творчества.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Можно ли настроить длину текста? <span class="faq-icon">+</span></button>
+                    <div class="faq-answer">Да, вы можете указать желаемый объём текста. Однако обратите внимание: если запрошенный объём будет слишком коротким для раскрытия темы, текст может обрываться, так как стилистическая целостность для нас в приоритете.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Как используется конфиденциальность моих данных? <span class="faq-icon">+</span></button>
+                    <div class="faq-answer">По умолчанию проект запрашивает разрешение на доступ к вашим промптам для улучшения качества генерации и поддержки развития сервиса. Если вы хотите это ограничить, вы можете легко изменить эту настройку в разделе конфиденциальности.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing">
+        <div class="container">
+            <h2>Начните творить уже сегодня</h2>
+            <div class="pricing-box">
+                <h3>Базовый доступ</h3>
+                <div class="price-tag">0 ₽ <span>/ первые 10 историй</span></div>
+                <ul class="feature-list">
+                    <li>Мгновенная генерация без диалогов</li>
+                    <li>3 уникальных литературных стиля</li>
+                    <li>Настройка объёма текста</li>
+                </ul>
+                <div class="price-tag" style="font-size: 1.5rem; margin-top: 30px;">599 ₽ <span>/ месяц далее</span></div>
+                <a href="#" class="cta-button" style="width: 100%; margin-top: 20px;">Попробовать бесплатно</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 AI Storymaker. Все права защищены.</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">
+                <a href="#">Политика конфиденциальности</a> | <a href="#">Условия использования</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // --- FAQ Accordion Logic ---
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const faqItem = button.parentElement;
+                const isActive = faqItem.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+                if (!isActive) faqItem.classList.add('active');
+            });
+        });
+
+        // --- Smooth Scroll ---
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // --- Realistic LLM Typewriter Simulation ---
+        const demoTexts = {
+            epic1: "Пепел ещё тёплый, но горы уже молчат. Последний из рода огненных крыльев свернул свои чешуйчатые доспехи, глядя на закат, который он больше не сможет окрасить своим дыханием. Это был не конец битвы. Это был конец эпохи, и ветер уносил в небеса лишь эхо былой славы.",
+            mythic1: "В начале времён, когда звёзды были ещё близки к земле, мудрецы высекали истины не на камне, а на воде. 'Тот, кто ищет свет во тьме, сам становится тенью', — шептали волны, унося смыслы в океан вечности, где время теряет свою власть над разумом.",
+            fairy1: "Жила-была девочка с косичками цвета спелой пшеницы. Однажды она поймала ветер в старый сачок. 'Отпусти меня', — попросил ветер голосом шуршащих листьев, — 'и я расскажу тебе, где спрятаны сны'. Она разжала пальцы, и по комнате разлетелись бабочки из чистого света.",
+            epic2: "Молот падал с грохотом, способным расколоть небосвод. Искра от удара стала первым рассветом. Он ковал не меч и не щит, а сами минуты и часы, запирая хаос в железные рамки порядка. И мир затикал, подчиняясь воле того, кто держал наковальню.",
+            fairy2: "На краю деревни, где тропинка превращалась в лес, стоял фонарь, который зажигался только для тех, кто искренне заблудился. Внутри него жил не огонь, а маленький светлячок по имени Люми, который верил, что каждый, даже самый тёмный путь, обязательно ведёт домой."
+        };
+
+        let typeTimeout = null;
+        const textElement = document.getElementById('typewriter-text');
+        const cursorElement = document.getElementById('cursor');
+        const demoButtons = document.querySelectorAll('.demo-btn');
+
+        function startTypewriter(text, clickedBtn) {
+            // 1. Сброс состояния и блокировка кнопок
+            if (typeTimeout) clearTimeout(typeTimeout);
+            textElement.textContent = '';
+            cursorElement.style.display = 'inline-block';
+            
+            demoButtons.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('active');
+            });
+            clickedBtn.classList.add('active');
+
+            // 2. Начальная задержка (Latency) 1.5 секунды
+            typeTimeout = setTimeout(() => {
+                let charIndex = 0;
+                
+                function typeChunk() {
+                    if (charIndex < text.length) {
+                        // Определяем размер чанка: от 1 до 4 символов
+                        const remaining = text.length - charIndex;
+                        const maxChunk = Math.min(4, remaining);
+                        const chunkSize = Math.floor(Math.random() * maxChunk) + 1;
+                        
+                        // Извлекаем и добавляем чанк
+                        const chunk = text.substring(charIndex, charIndex + chunkSize);
+                        textElement.textContent += chunk;
+                        charIndex += chunkSize;
+
+                        // Базовая задержка между чанками (20-50 мс)
+                        let delay = Math.random() * 30 + 20;
+                        
+                        // Добавляем микро-паузы после знаков препинания для реализма
+                        const lastChar = chunk.trim().slice(-1);
+                        if (['.', ',', '!', '?', '—', ':', '\n', '"'].includes(lastChar)) {
+                            delay += Math.random() * 150 + 100; // +100-250 мс паузы
+                        }
+
+                        typeTimeout = setTimeout(typeChunk, delay);
+                    } else {
+                        // Генерация завершена
+                        demoButtons.forEach(b => b.disabled = false);
+                        // Скрываем курсор через 2.5 секунды после окончания
+                        setTimeout(() => { cursorElement.style.display = 'none'; }, 2500);
+                    }
+                }
+                
+                typeChunk();
+            }, 1500); // 1500 мс = 1.5 секунды начальной задержки
+        }
+
+        // Навешиваем обработчики на кнопки
+        demoButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.getAttribute('data-theme');
+                startTypewriter(demoTexts[theme], btn);
+            });
+        });
+    </script>
+</body>
+</html>
